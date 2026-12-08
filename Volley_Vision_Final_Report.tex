@@ -1,0 +1,94 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage[colorlinks=true,urlcolor=blue]{hyperref}
+\hypersetup{pdftitle={Volley Vision},pdfauthor={George Sexsmith, Lev Marushevskyi, and Jace Rea}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+% Upload screenshots with the filenames used below to fill the frames.
+\newcommand{\reportimage}[2]{\begin{center}
+\IfFileExists{#1}{\includegraphics[width=\linewidth,height=1.75in,keepaspectratio]{#1}}%
+{\fbox{\parbox[c][1.55in][c]{0.96\linewidth}{\centering\itshape #2}}}
+\end{center}}
+\begin{document}
+
+{\LARGE\bfseries Volley Vision\par}
+
+COMP 590  \textbar{}  Final game design report  \textbar{}  December 2026
+
+George Sexsmith, Lev Marushevskyi, and Jace Rea
+
+\section*{Executive summary}
+
+In Volley Vision, you step onto an indoor volleyball court as the hitter. A machine serves to you, a teammate sets the ball above the net, and you have one swing to put it away. We built this single-player Meta Quest game for people who want to try hitting a volleyball in VR, including beginners who have never played on a team. The aim is to score four kills in ten attacks. A kill is a hit that lands inside the opposing court.
+
+Our inspiration was the rhythm of a volleyball hitting drill. The interesting part is the moment before contact, when you have to read the height of the set, step in, and decide when to swing. We built one gym around that moment. The wood floor, painted lines, net tape, and scoreboard give players familiar landmarks for judging height and distance. The setter gives them someone to watch for the next play.
+
+\reportimage{gym-view.png}{[Insert a wide screenshot of the gym]}
+
+{\small\itshape Figure 1. The hitter’s view across the net, with the scoreboard and five defenders on the far side.\par}
+
+% Replace the bracketed placeholder below with \url{https://your-video-url}.
+
+Narrated walkthrough: [Insert the URL to the group playing the final build.]
+
+\newpage
+
+\section*{Gameplay and round progression}
+
+Each rally starts with a machine serve. The player receives it and passes toward the setter, who moves under the ball and sends it up for the attack. The set gives the player time to approach, jump, and hit. Across the net, five opponents show how a volleyball defense occupies the court. Their positions give the hitter places to aim around. An opponent jumping to block and return the ball was part of the pitch and remains future work.
+
+The round measures attacking opportunities. A serve that drops before the pass, or a pass that falls before a set, triggers a re-serve and costs no attempt. Once the setter delivers a hittable ball, letting it drop counts as a miss. A spike that clips the net can still score if it crosses and lands in bounds. A ball touching the boundary line is in. The first landing settles the call, so a later bounce cannot change the result.
+
+The fourth kill wins immediately. If ten attacks are used with fewer than four kills, the round ends in a loss. The short format makes progress easy to read: with three kills after nine attacks, the player knows exactly what the last swing is worth.
+
+\section*{Interface and controls}
+
+The player takes a real step in the room for the approach. For the virtual jump, both arms swing back past the hips and then upward together. The rig rises about 0.7 m over a jump lasting about 0.7 seconds. The tracked palm directs the spike. Between rallies, a ball within grabbing range gains an outline and can be picked up with a pinch. The reset returns the viewpoint to the start mark facing the net.
+
+Our presentation describes the receive gesture as bringing the wrists together below the chest. The project also has a timed pass input on either controller trigger, with P available for editor testing. The wall scoreboard tracks kills and attempts. A result above the net tells the hitter whether the play was a kill, out, a net error, or a miss.
+
+\reportimage{attack-view.png}{[Insert a screenshot of a set, spike, or result]}
+
+{\small\itshape Figure 2. An attack from the player’s perspective. The set and the net give the hitter cues for timing the swing.\par}
+
+\newpage
+
+\section*{Mechanics and implementation}
+
+We gave the Unity volleyball a mass of 0.27 kg and a physical radius of 0.105 m. Its physics material has a bounciness of 0.65, and Continuous Dynamic collision detection helps a fast-moving ball register contact. The pickup trigger is slightly larger than the ball itself. A beginner can pinch near the surface without changing where a spike or floor bounce physically occurs.
+
+The hardest part was getting a fast swing to register. A moving hand collider could push the ball weakly or travel from one side of it to the other between physics updates. We now sweep a sphere with a 10 cm radius from the previous palm position to the current one on every physics step. We also check for an overlap at the start of the sweep. A player who is already touching the ball when the swing begins can still make contact.
+
+On a strike, the game measures how fast the palm moves in the direction it faces. It multiplies that speed by three, adds forward spin, and caps the final speed at 15 m/s. A 0.20-second cooldown keeps a single swing from producing multiple hits. The beginner setting blends the player’s shot with a calculated arc toward the opposite court. Swing direction still influences placement, while the assist supplies enough lift for a modest swing to have a chance of clearing the net.
+
+The round manager listens for passes, sets, attacks, and landings in sequence. That order matters: brushing the incoming serve cannot accidentally score as a spike. The landing logic uses the actual court lines to decide which side the ball struck and whether it was in bounds. One shared hit event connects the physics result to the score logic and contact sound.
+
+\section*{Music and audio}
+
+Because a tracked hand feels no impact, the sound at contact does some of the work a real ball would do. The set, spike, net, and landing play from their positions in the gym. Harder hits sound louder. The short sound of the net tells the hitter the ball clipped the tape, while the crowd cheer confirms a kill after the landing. These cues let the player follow the outcome while still watching the ball.
+
+\newpage
+
+\section*{Looking back at the pitch}
+
+Our minimum for success was a tracked-hand hit over the net and a correct call on the resulting point. We met that goal at the implementation level: the game recognizes a palm strike, follows the ball to its first landing, and applies the same court and scoring rules on every attempt. A useful follow-up test would be to record close line calls and net clips on the headset and compare each call with the footage.
+
+We are satisfied with the hitting drill. To us, the fun is recognizing what happened on one swing and trying something different on the next. A ball can graze the tape, drop just inside the line, and earn the fourth kill. Watching that landing is more suspenseful than seeing a point awarded as soon as the hand touches the ball. The tradeoff is that strong aim assistance and stationary opponents give experienced hitters fewer decisions once they learn the timing.
+
+With more time, we would build the active blocker from the pitch first. Seeing a defender jump would give the hitter a reason to change direction in the air. Quick sets, high balls, and back-row sets could then support selectable difficulty. We would also replace the stand-in setting animation and track landing locations and hit speeds so players can see how their attacks change with practice. A longer-term goal is a second player who can pass or set.
+
+\section*{Assets and attribution}
+
+We assembled the gym and court layout, built the scoreboard and rally logic, and implemented the hand interactions, virtual jump, assisted spike, and scoring feedback. The project uses the following third-party models, textures, animations, and recordings.
+
+\textbf{Models and animation. }\href{https://assetstore.unity.com/packages/3d/props/free-sport-balls-293937}{Free Sport Balls (volleyball)} \textperiodcentered{} \href{https://assetstore.unity.com/packages/3d/environments/basketball-stadium-environment-328984}{Basketball Stadium Environment (ball rack)} \textperiodcentered{} \href{https://www.mixamo.com/}{Adobe Mixamo (Michelle, Idle, Slow Run, Goalkeeper Jump)}
+
+\textbf{Gym textures by ambientCG. }\href{https://ambientcg.com/view?id=WoodFloor051}{WoodFloor051} \textperiodcentered{} \href{https://ambientcg.com/view?id=OfficeCeiling001}{OfficeCeiling001} \textperiodcentered{} \href{https://ambientcg.com/view?id=Bricks105}{Bricks105}
+
+\textbf{Rally audio by designerschoice on Freesound. }\href{https://freesound.org/people/designerschoice/sounds/845535/}{Hit} \textperiodcentered{} \href{https://freesound.org/people/designerschoice/sounds/847042/}{Net} \textperiodcentered{} \href{https://freesound.org/people/designerschoice/packs/43680/}{Contact and crowd pack}
+
+\textbf{Project sources. }\href{https://docs.google.com/presentation/d/15iWJPFbbG_qCvraeR828AYahXmvEMGyJ/edit}{Concept presentation} \textperiodcentered{} \href{https://docs.google.com/presentation/d/1AkgiEJ38vLk94VdmPlAF4bx46njaWZwyMPZ-BWY0iVQ/edit}{Final presentation} \textperiodcentered{} \href{https://github.com/LevMarushevskyi/COMP-590-Final-Project}{Unity repository and credits}
+
+\end{document}
